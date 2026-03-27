@@ -1,39 +1,48 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState } from "react";
 
-function Sidebar({ setRole }) {
+function Sidebar({ setRole, setActivePage }) {
+
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
-    const timer = setInterval(() => {
+    const interval = setInterval(() => {
       setTime(new Date());
     }, 1000);
-    return () => clearInterval(timer);
+
+    return () => clearInterval(interval);
   }, []);
 
   return (
     <div className="sidebar">
-      <h2>Inventory</h2>
 
-      <div className="time-box">
-        {time.toLocaleDateString()}
-        <br />
-        {time.toLocaleTimeString()}
+      {/* TOP */}
+      <div className="sidebar-top">
+        <h2>Inventory Dashboard</h2>
+
+        {/* DATE & TIME */}
+        <div className="sidebar-time">
+          <p>{time.toLocaleDateString()}</p>
+          <p>{time.toLocaleTimeString()}</p>
+        </div>
+
+        {/* MENU */}
+        <ul className="sidebar-menu">
+          <li onClick={() => setActivePage("shop")}>Shop</li>
+          <li onClick={() => setActivePage("cart")}>My Cart</li>
+          <li onClick={() => setActivePage("orders")}>My Orders</li>
+          <li onClick={() => setActivePage("profile")}>My Profile</li>
+        </ul>
       </div>
 
-      <ul>
-        <li>Dashboard</li>
-        <li>Products</li>
-        <li>Reports</li>
-      </ul>
+      {/* BOTTOM */}
+      <div className="sidebar-bottom">
+        <button className="logout-btn" onClick={() => setRole(null)}>
+          Logout
+        </button>
+      </div>
 
-      <button
-        className="logout-btn"
-        onClick={() => setRole(null)}
-      >
-        Logout
-      </button>
     </div>
   );
 }
 
-export default Sidebar
+export default Sidebar;
