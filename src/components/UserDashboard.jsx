@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import Sidebar from "./Sidebar"
 import ProductCard from "./ProductCard"
 
-function UserDashboard({ setRole, products }) {
+function UserDashboard({ setRole, products, setProducts }) {  // ✅ added setProducts
 
   const [activePage, setActivePage] = useState("shop")
   const [selectedCategory, setSelectedCategory] = useState("all")
@@ -77,12 +77,22 @@ function UserDashboard({ setRole, products }) {
     setIsEditing(false)
   }
 
+  // ✅ UPDATED ONLY THIS FUNCTION
   const addToCart = (product) => {
     if (product.stock === 0) {
       setMessage("Product unavailable")
       setTimeout(() => setMessage(""), 2000)
       return
     }
+
+    // 🔥 reduce stock
+    setProducts(prev =>
+      prev.map(p =>
+        p.id === product.id
+          ? { ...p, stock: p.stock - 1 }
+          : p
+      )
+    )
 
     const existing = cart.find(item => item.id === product.id)
 
@@ -100,7 +110,23 @@ function UserDashboard({ setRole, products }) {
     setTimeout(() => setMessage(""), 2000)
   }
 
+  // ✅ UPDATED ONLY THIS FUNCTION
   const buyNow = (product) => {
+    if (product.stock === 0) {
+      setMessage("Product unavailable")
+      setTimeout(() => setMessage(""), 2000)
+      return
+    }
+
+    // 🔥 reduce stock
+    setProducts(prev =>
+      prev.map(p =>
+        p.id === product.id
+          ? { ...p, stock: p.stock - 1 }
+          : p
+      )
+    )
+
     setCart(prevCart => {
       const existing = prevCart.find(item => item.id === product.id)
 
@@ -133,8 +159,20 @@ function UserDashboard({ setRole, products }) {
   }
 
   const removeItem = (id) => {
-    setCart(cart.filter(item => item.id !== id))
-  }
+  const itemToRemove = cart.find(item => item.id === id)
+
+  // 🔥 restore stock
+  setProducts(prev =>
+    prev.map(p =>
+      p.id === id
+        ? { ...p, stock: p.stock + itemToRemove.qty }
+        : p
+    )
+  )
+
+  // remove from cart
+  setCart(cart.filter(item => item.id !== id))
+}
 
   const totalPrice = cart.reduce((sum, item) =>
     sum + item.price * item.qty, 0
@@ -170,7 +208,7 @@ function UserDashboard({ setRole, products }) {
         {message && <div className="success-msg">{message}</div>}
         {activePage === "shop" && (
           <>
-            <select className="input"  value={selectedCategory}  onChange={(e) => setSelectedCategory(e.target.value)}>
+            <select className="input" value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}>
               <option value="all">All</option>
 
               {[...new Set(products.map(p => p.category))].map(cat => (
@@ -198,7 +236,6 @@ function UserDashboard({ setRole, products }) {
             </div>
           </>
         )}
-
         {activePage === "cart" && (
           <div>
             <h2>My Cart</h2>

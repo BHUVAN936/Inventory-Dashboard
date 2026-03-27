@@ -62,6 +62,7 @@ function App() {
             <UserDashboard
               setRole={setRole}
               products={products.filter(p => p.visible)}
+              setProducts={setProducts}
             />
           ) : (
             <Navigate to="/" />
